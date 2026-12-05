@@ -1,0 +1,8 @@
+# Raw original uploads (site uses assets/ copies)
+/*.mp4
+/*.jpg
+.claude
+.git
+README.md
+.env*
+.vercel
