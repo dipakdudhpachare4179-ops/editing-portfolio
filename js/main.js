@@ -540,14 +540,55 @@
     ].filter((l) => l !== null);
     const text = lines.join("\n");
     if (via === "email") {
-      const subject = `New project enquiry — ${f.service.value}`;
-      window.location.href = `mailto:parasdudhapachare42@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
-    } else {
-      window.open(`https://wa.me/919022216695?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+      sendEmail(f, text);
+      return;
     }
+    window.open(`https://wa.me/919022216695?text=${encodeURIComponent(text)}`, "_blank", "noopener");
     status.className = "cform__status mono is-ok";
-    status.textContent = via === "email" ? "Opening your email app — just hit send." : "Opening WhatsApp — just hit send.";
+    status.textContent = "Opening WhatsApp — just hit send.";
   });
+
+  // Email is delivered straight to the inbox through FormSubmit (no mail app needed).
+  const EMAIL_TO = "parasdudhapachare42@gmail.com";
+  const emailBtn = $(".cform [data-via=email]");
+  async function sendEmail(f, text) {
+    const contact = f.contact.value.trim();
+    const payload = {
+      name: f.name.value.trim(),
+      contact,
+      service: f.service.value,
+      deadline: f.deadline.value.trim() || "—",
+      message: f.message.value.trim(),
+      _subject: `New project enquiry — ${f.service.value}`,
+      _template: "table",
+      _captcha: "false",
+    };
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) payload._replyto = contact;
+
+    const label = emailBtn.innerHTML;
+    emailBtn.disabled = true;
+    emailBtn.textContent = "Sending…";
+    status.className = "cform__status mono";
+    status.textContent = "Sending your message…";
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${EMAIL_TO}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || String(data.success) !== "true") throw new Error(data.message || "Send failed");
+      status.className = "cform__status mono is-ok";
+      status.textContent = "Message sent! I'll get back to you soon.";
+      form.reset();
+    } catch (err) {
+      status.className = "cform__status mono is-error";
+      status.innerHTML = `Couldn't send right now. Please email <a href="mailto:${EMAIL_TO}" style="text-decoration:underline">${EMAIL_TO}</a> or use WhatsApp.`;
+    } finally {
+      emailBtn.disabled = false;
+      emailBtn.innerHTML = label;
+    }
+  }
 
   /* ---------------- Copy email ---------------- */
   const copyBtn = $(".copy-btn");

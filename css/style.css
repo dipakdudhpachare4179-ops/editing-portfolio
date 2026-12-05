@@ -245,6 +245,7 @@ svg.lucide { width: 1em; height: 1em; stroke-width: 2; flex: 0 0 auto; vertical-
   transition: background .25s, color .25s, border-color .25s, box-shadow .25s;
 }
 .btn svg { transition: transform .35s var(--ease); }
+.btn:disabled { opacity: .6; cursor: wait; }
 .btn:hover svg { transform: translateX(3px); }
 .btn--primary { background: var(--ink); color: var(--on-ink); box-shadow: var(--shadow-sm); }
 .btn--primary:hover { background: var(--blue); color: #fff; }
