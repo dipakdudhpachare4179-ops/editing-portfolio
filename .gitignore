@@ -1,0 +1,6 @@
+# Original raw uploads — the site uses the renamed copies in assets/
+/*.mp4
+/*.jpg
+
+# Local editor / preview config
+.claude/
